@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PrintRun</title>
+<meta name="claude:search" content="PrintRun is a mobile web app prototype for sending a file to a campus print shop and picking it up ready. A student chooses a file, picks colour, sides and pages per sheet, sends it and gets a pick-up code, and can change a waiting order. Clean phone-sized screens in white and indigo with a yellow pick-up code card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+/* VOICE: calm, fast, certain: a student between lectures.
+   IDEA: a print-shop ticket: send it now, grab it before class.
+   PICTURE: the app itself, phone-sized, the yellow pick-up code as the hero moment.
+   COLOUR and TYPE: PrintRun Figma styles: #F6F7F9 / #FFFFFF / #4F46E5 / #FFC83D / #101828; Manrope.
+   LAYOUT: one phone column; on wide screens a demo panel sits beside it. */
+:root{--bg:#F6F7F9;--surface:#FFFFFF;--line:#E4E7EC;--primary:#4F46E5;--primary-press:#4338CA;--soft:#EEF0FF;--ink:#101828;--muted:#667085;--hl:#FFC83D;--ok:#067647;--ok-soft:#ECFDF3;--err:#B42318;--err-soft:#FEF3F2;--disabled:#E4E7EC;
+--outer:light-dark(#E9EAF0,#14151C);--outer-ink:light-dark(#101828,#E7E8EE);color-scheme:light dark}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--outer);color:var(--outer-ink);font:15px/1.45 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased;display:flex;justify-content:center;align-items:center;gap:40px;padding:24px}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.phone{width:390px;height:844px;background:var(--bg);color:var(--ink);border-radius:44px;box-shadow:0 0 0 10px #101828,0 30px 60px rgba(16,24,40,.35);position:relative;overflow:hidden;flex:none;display:flex;flex-direction:column}
+.status{height:47px;display:flex;justify-content:space-between;align-items:center;padding:0 28px 0 34px;font-weight:700;font-size:15px;flex:none}
+.status svg{height:12px}
+#screen{flex:1;overflow-y:auto;display:flex;flex-direction:column;padding:8px 20px 20px;animation:in .28s ease}
+@keyframes in{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.nav{flex:none;display:flex;justify-content:space-around;padding:8px 12px 6px;background:var(--surface);border-top:1px solid var(--line)}
+.nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:72px;min-height:48px;font-size:13px;color:var(--muted);font-weight:600;border-radius:12px;padding:4px}
+.nav button .ic{width:52px;height:28px;border-radius:14px;display:grid;place-items:center;transition:background .2s}
+.nav button[aria-current=page]{color:var(--primary)}
+.nav button[aria-current=page] .ic{background:var(--soft)}
+.nav button:active .ic{background:#DCDFFE}
+.homebar{height:5px;width:134px;background:var(--ink);border-radius:3px;margin:6px auto 8px}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:48px}
+.back{width:44px;height:44px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;transition:transform .1s,background .1s}
+.back:active{transform:scale(.92);background:var(--soft)}
+h1{font-size:26px;line-height:1.2;margin:14px 0 4px;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 18px}
+.label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.row{width:100%;display:flex;align-items:center;gap:12px;padding:14px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;box-shadow:0 1px 2px rgba(16,24,40,.05);transition:transform .1s,background .1s;min-height:64px}
+.row:active{transform:scale(.98);background:var(--soft)}
+.tile{width:40px;height:40px;border-radius:10px;background:var(--soft);color:var(--primary);display:grid;place-items:center;flex:none}
+.tile.grey{background:var(--bg);color:var(--muted)}
+.row b{display:block;font-weight:600;font-size:15px}
+.row small{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .grow{flex:1}
+.tag{font-size:11px;font-weight:700;letter-spacing:.06em;padding:3px 8px;border-radius:6px;background:var(--hl);color:var(--ink);white-space:nowrap}
+.tag.grey{background:var(--bg);color:var(--muted)}
+.spacer{flex:1;min-height:16px}
+.btn{width:100%;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:16px;margin-top:10px;transition:transform .1s,background .15s,box-shadow .15s}
+.btn:active{transform:scale(.98);background:var(--bg)}
+.btn.primary{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 6px 14px rgba(79,70,229,.28)}
+.btn.primary:active{background:var(--primary-press)}
+.btn:disabled{background:var(--disabled);border-color:var(--disabled);color:#667085;box-shadow:none;cursor:not-allowed;transform:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:47px;min-width:47px;padding:0 16px;border-radius:24px;border:1px solid var(--line);background:var(--surface);font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:background .2s,border-color .2s,color .2s,transform .1s}
+.chip:active{transform:scale(.95)}
+.chip[aria-pressed=true]{background:var(--soft);border:2px solid var(--primary);color:var(--primary)}
+.chip .ck{width:0;overflow:hidden;transition:width .2s;display:inline-flex}
+.chip[aria-pressed=true] .ck{width:16px}
+.group{padding:14px 16px 16px}
+.price{font-size:18px;font-weight:700;margin:20px 0 2px}
+.detail{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:flex-start}
+.detail:first-child{border-top:0}
+.detail small{display:block;color:var(--muted);font-size:13px}
+.banner{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:14px;margin:4px 0 8px}
+.banner.ok{background:var(--ok-soft);color:var(--ok)}
+.banner.err{background:var(--err-soft);color:var(--err)}
+.banner b{display:block;font-size:15px}
+.banner span{color:var(--ink);font-size:13px}
+.dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
+.ok .dot{background:var(--ok)}.err .dot{background:var(--err)}
+.code{background:var(--hl);border-radius:18px;text-align:center;padding:18px 12px 16px;margin:6px 0 12px;box-shadow:0 8px 20px rgba(255,200,61,.35)}
+.code .label{margin:0;color:var(--ink)}
+.code strong{display:block;font-size:44px;font-weight:800;letter-spacing:.04em;line-height:1.15}
+.code small{font-size:13px}
+.hello{display:flex;align-items:center;justify-content:space-between;margin:8px 0 6px}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--soft);color:var(--primary);display:grid;place-items:center;font-weight:700}
+.hero{padding:16px}
+.hero .top2{display:flex;gap:12px;align-items:flex-start}
+.sheet{position:absolute;inset:0;background:rgba(16,24,40,.45);display:flex;align-items:flex-end;animation:fade .2s}
+.sheet .panel{background:var(--surface);width:100%;border-radius:22px 22px 0 0;padding:10px 20px 26px;animation:up .25s ease}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(40px)}}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.printer{width:96px;height:96px;border-radius:28px;background:var(--soft);display:grid;place-items:center;margin:130px auto 26px;color:var(--primary);position:relative}
+.paper{position:absolute;bottom:-10px;width:30px;height:0;background:#fff;border:1px solid var(--line);border-radius:3px;animation:paper 2.6s linear forwards}
+@keyframes paper{to{height:34px;bottom:-30px}}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;width:200px;margin:0 auto 22px}
+.bar i{display:block;height:100%;width:0;background:var(--primary);animation:fill 2.6s linear forwards}
+@keyframes fill{to{width:100%}}
+.empty{text-align:center;margin-top:70px}
+.empty .tile{width:92px;height:92px;border-radius:26px;margin:0 auto 18px}
+.welcome{text-align:center}
+.welcome .art{width:130px;height:130px;border-radius:50%;background:var(--soft);display:grid;place-items:center;margin:70px auto 30px;position:relative;color:var(--primary)}
+.welcome .art i{position:absolute;top:18px;right:18px;width:18px;height:18px;border-radius:50%;background:var(--hl)}
+.logo{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:20px}
+.logo em{font-style:normal;color:var(--primary)}
+.big{font-size:22px;font-weight:700;line-height:1.25;margin:16px 0 8px}
+.link{background:none;border:0;color:var(--primary);font-weight:700;font-size:13px;min-height:44px;padding:0 4px}
+.picked{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:13px;color:var(--ink)}
+.picked .tile{width:28px;height:28px;border-radius:8px;background:var(--primary);color:#fff}
+.picked b{display:block;font-size:14px}
+.why{font-size:13px;color:var(--ink);background:var(--bg);border-radius:10px;padding:8px 12px;margin:6px 0 0}
+.safe{font-size:13px;color:var(--muted);text-align:center;margin:8px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* demo panel beside the phone */
+.demo{width:270px;font-size:14px}
+.demo h2{font-size:22px;margin:0 0 4px}.demo p{margin:0 0 14px;opacity:.75}
+.demo button{display:block;width:100%;text-align:left;min-height:44px;margin-bottom:8px;border-radius:12px;border:1px solid color-mix(in srgb,var(--outer-ink) 18%,transparent);background:color-mix(in srgb,var(--outer-ink) 5%,transparent);padding:8px 14px;font-weight:600}
+.demo button:active{transform:scale(.98)}
+.demo .note{font-size:12px;opacity:.6;margin-top:10px}
+@media (max-width:760px){body{padding:0;display:block}.phone{width:100%;height:100dvh;border-radius:0;box-shadow:none}.demo{display:none}.status{display:none}}
+</style>
+<main class="phone" aria-label="PrintRun app">
+  <div class="status" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 66 12"><g fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><path d="M30 3.5a10 10 0 0 1 12 0l-1.4 1.6a7.8 7.8 0 0 0-9.2 0zM32.5 6.6a6 6 0 0 1 7 0L36 10.5z"/><rect x="45" y="1" width="19" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="47" y="3" width="15" height="6" rx="1.5"/></g></svg></div>
+  <div id="screen"></div>
+  <nav class="nav" id="nav" aria-label="Main"></nav>
+  <div class="homebar" aria-hidden="true"></div>
+  <div id="live" class="sr" aria-live="polite"></div>
+  <div id="overlay"></div>
+</main>
+<aside class="demo" aria-label="Demo shortcuts">
+  <h2>printrun</h2>
+  <p>Send your file to the UKH print shop from your phone and pick it up ready.</p>
+  <button data-go="home">Task 1 · Send a file to print</button>
+  <button data-go="task2">Task 2 · Change a print order</button>
+  <button data-go="upload-error">State · Upload failed (error)</button>
+  <button data-go="empty">State · No orders yet (empty)</button>
+  <button data-go="welcome">Start again from Welcome</button>
+  <div class="note">Demo shortcuts for the CSE304 presentation. Sample files and orders, nothing is really printed.</div>
+</aside>
+<script>
+{
+const I={
+home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+orders:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+back:'<path d="m15 18-6-6 6-6"/>',next:'<path d="m9 18 6-6-6-6"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',
+printer:'<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/>',
+upload:'<path d="M12 15V3m-5 5 5-5 5 5M5 21h14"/>',
+alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+pin:'<path d="M12 21s7-6.1 7-12a7 7 0 0 0-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+wallet:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/>',
+sheets:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+inbox:'<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/>',
+x:'<path d="M18 6 6 18M6 6l12 12"/>'};
+const ic=(n,s=22,w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const mark=s=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#4F46E5"/><path d="M13 9h10l5 5v15a2 2 0 0 1-2 2H13a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2z" fill="#fff"/><path d="M15 18h8M15 22h5" stroke="#4F46E5" stroke-width="2" stroke-linecap="round"/><circle cx="29" cy="28" r="5" fill="#FFC83D" stroke="#4F46E5" stroke-width="2"/></svg>`;
+const logo=s=>`<span class="logo" style="font-size:${s}px">${mark(s*1.6)}<span>print<em>run</em></span></span>`;
+
+const FILES=[{id:'hci',name:'HCI Lab 4 slides.pdf',short:'HCI Lab 4 slides',pages:85,meta:'85 pages · added today',today:true},
+{id:'cse',name:'CSE401 proposal.docx',short:'CSE401 proposal',pages:12,meta:'12 pages · 2 days ago'},
+{id:'net',name:'Networks notes.pdf',short:'Networks notes',pages:30,meta:'30 pages · last week'},
+{id:'os',name:'OS chapter 5.pdf',short:'OS chapter 5',pages:42,meta:'42 pages · last week'}];
+const PICKED={title:'Networks notes',meta:'Mon 26 Oct · 30 pages'};
+const RATE={bw:50,colour:200};
+let S;
+const reset=()=>{S={files:FILES.slice(),draft:null,waiting:null,picked:[PICKED],edit:null,uploadErr:false}};reset();
+const sheets=o=>Math.ceil(Math.ceil(o.pages/o.pps)/o.sides);
+const total=o=>sheets(o)*RATE[o.colour];
+const iqd=n=>n.toLocaleString('en-US')+' IQD';
+const isDefault=o=>o.colour=='bw'&&o.sides==2&&o.pps==2;
+const pickedText=o=>`<span class="tile">${ic('check',16,3)}</span><span><b>${isDefault(o)?'Already picked for you':'Your choice'}</b>${o.colour=='bw'?'Black &amp; white':'Colour'} · ${o.sides==2?'Both sides':'One side'} · ${o.pps} per sheet. ${isDefault(o)?'The cheapest usual choice. Tap any option to change it.':'The ticked chips are what will print.'}</span>`;
+const desc=o=>`${o.colour=='bw'?'B&W':'Colour'} · ${o.sides==2?'both sides':'one side'} · ${o.pps} per sheet`;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const top=(to,extra='')=>`<div class="top"><button class="back" data-go="${to}" aria-label="Back">${ic('back')}</button>${extra}</div>`;
+const chip=(grp,val,txt,on)=>`<button class="chip" data-chip="${grp}" data-val="${val}" aria-pressed="${on}"><span class="ck">${ic('check',16,2.5)}</span>${txt}</button>`;
+const detail=(i,l,v)=>`<div class="detail"><span class="tile">${ic(i,20)}</span><div><small>${l}</small>${v}</div></div>`;
+const orderRow=(o,go)=>`<button class="row" data-go="${go}"><span class="tile">${ic('printer')}</span><span class="grow"><b>${esc(o.short)}</b><small>Ready 11:50 · ${desc(o)}</small></span><span class="tag">WAITING</span>${ic('next',20)}</button>`;
+const pickedRow=p=>`<div class="row" style="cursor:default"><span class="tile grey">${ic('printer')}</span><span class="grow"><b>${esc(p.title)}</b><small>${esc(p.meta)}</small></span><span class="tag grey">PICKED UP</span></div>`;
+const fileRow=f=>`<button class="row" data-file="${f.id}"><span class="tile">${ic('file')}</span><span class="grow"><b>${esc(f.name)}</b><small>${esc(f.meta)}</small></span>${f.today?'<span class="tag">TODAY</span>':''}${ic('next',20)}</button>`;
+
+const V={
+welcome:()=>`<div class="welcome" style="display:flex;flex-direction:column;flex:1"><div class="art">${ic('printer',56,1.6)}<i></i></div>${logo(24)}<p class="big">Send it now.<br>Grab it before class.</p><p class="sub">Print from your phone and pick it up at the Library print shop.</p><div class="spacer"></div><button class="btn primary" data-go="home">Get started</button></div>`,
+home:()=>`<div class="hello">${logo(16)}<span class="avatar" aria-label="Rawa">R</span></div>
+<h1 style="margin-top:8px">Hi, Rawa</h1><p class="sub">What do you need printed today?</p>
+<div class="card hero"><div class="top2"><span class="tile">${ic('printer')}</span><div><b style="font-size:18px">Lecture at 12:00?</b><small style="display:block;color:var(--muted)">Send your file now and it's ready by 11:50.</small></div></div><button class="btn primary" data-go="choose-file">Print a file</button></div>
+<div style="display:flex;justify-content:space-between;align-items:center"><div class="label">Your last order</div><button class="link" data-go="orders">My orders</button></div>
+${S.waiting?orderRow(S.waiting,'orders'):S.picked.length?pickedRow(S.picked[0]):`<p class="sub" style="font-size:13px">No orders yet. Your first one will show here.</p>`}
+<div class="row" style="cursor:default"><span class="tile grey">${ic('pin')}</span><span class="grow"><small>Library print shop</small><b>Ground floor · open today 8:00–16:00</b></span></div>`,
+'choose-file':()=>`${top('home')}<h1>Choose a file</h1><p class="sub">Your newest file is at the top.</p>
+${S.uploadErr?`<div class="banner err" role="alert"><span class="dot">${ic('alert',18)}</span><div><b>That file is too big</b><span>Lab recording.pdf is 62 MB. The limit is 50 MB. Try a smaller PDF, or pick one below.</span></div></div>`:''}
+<div class="label">Recent</div>${fileRow(S.files[0])}<div class="label">All files</div>${S.files.slice(1).map(fileRow).join('')}
+<div class="spacer"></div><button class="btn" data-act="upload">${S.uploadErr?'Try another file':'Upload from phone'}</button>`,
+'print-options':()=>{const d=S.draft;return `${top('choose-file')}<h1>Print options</h1><p class="sub">${esc(d.name)} · ${d.pages} pages</p>
+<div class="picked" id="sum">${pickedText(d)}</div>
+<div class="card group"><div class="label" style="margin-top:0">Colour</div><div class="chips">${chip('colour','bw','Black &amp; white',d.colour=='bw')}${chip('colour','colour','Colour',d.colour=='colour')}</div>
+<div class="label">Sides</div><div class="chips">${chip('sides',1,'One side',d.sides==1)}${chip('sides',2,'Both sides',d.sides==2)}</div>
+<div class="label">Pages per sheet</div><div class="chips">${[1,2,4].map(n=>chip('pps',n,n,d.pps==n)).join('')}</div></div>
+<p class="price" id="price">${sheets(d)} sheets · ${iqd(total(d))}</p><p class="sub" style="font-size:13px">Pay at the counter when you pick it up.</p>
+<div class="spacer"></div><button class="btn primary" data-go="check">Review order</button>`},
+check:()=>{const d=S.draft;return `${top('print-options')}<h1>Check and send</h1><p class="sub">Look it over, then send it to the shop.</p>
+<div class="card group"><div class="detail"><span class="tile">${ic('file',20)}</span><div><b>${esc(d.name)}</b><small>${desc(d)} · ${sheets(d)} sheets</small></div></div>
+${detail('clock','Pick up at','Today, 11:50 · before your 12:00 lecture')}${detail('pin','Where','Library print shop, ground floor')}${detail('wallet','Total',iqd(total(d))+' · pay at the counter')}</div>
+<div class="spacer"></div><button class="btn primary" data-go="sending">Send to print</button><button class="btn" data-go="print-options">Change options</button>`},
+sending:()=>`<div class="printer">${ic('printer',44,1.8)}<span class="paper"></span></div><div class="bar"><i></i></div>
+<p style="text-align:center;font-weight:700;font-size:17px;margin:0 0 6px">Sending to the print shop…</p><p class="sub" style="text-align:center">This takes a few seconds. Please keep the app open.</p>
+<div class="spacer"></div><button class="btn" data-act="cancel-send">Cancel</button>`,
+sent:()=>{const o=S.waiting;return `<div class="banner ok" role="status"><span class="dot">${ic('check',18,3)}</span><div><b>Sent: ${esc(o.short)}</b><span>Ready at 11:50 at the Library print shop</span></div></div>
+<h1 style="margin-top:10px">You're all set</h1><p class="sub">Show this code at the counter.</p>
+<div class="code"><p class="label">Pick-up code</p><strong>${o.code}</strong><small>Valid today until 16:00</small></div>
+<div class="card group">${detail('clock','Pick up at','Today, 11:50')}${detail('wallet','Pay at the counter',iqd(total(o)))}</div>
+<div class="spacer"></div><button class="btn primary" data-go="home">Done</button><button class="btn" data-go="orders">See my orders</button>`},
+orders:()=>{if(!S.waiting&&!S.picked.length)return V.empty();return `${top('home')}<h1>My orders</h1><p class="sub">Orders wait here until you pick them up.</p>
+${S.waiting?`<div class="label">Waiting to print</div>${orderRow(S.waiting,'edit-order')}`:''}
+${S.picked.length?`<div class="label">Picked up</div>${S.picked.map(pickedRow).join('')}`:''}
+<div class="spacer"></div>${S.waiting?`<button class="btn primary" data-go="edit-order">Edit ${esc(S.waiting.short)}</button>`:`<button class="btn primary" data-go="choose-file">Print a file</button>`}`},
+empty:()=>`${top('home')}<h1>My orders</h1><div class="empty"><span class="tile">${ic('inbox',40,1.6)}</span><b style="font-size:18px">No orders yet</b><p class="sub" style="margin-top:6px">Send a file and it will wait here until you pick it up.</p></div><div class="spacer"></div><button class="btn primary" data-go="choose-file">Print a file</button>`,
+'edit-order':()=>{const e=S.edit,w=S.waiting,changed=e.colour!=w.colour||e.sides!=w.sides||e.pps!=w.pps;const more=sheets(e)>sheets(w);return `${top('orders',changed?'<button class="link" data-act="discard">Undo changes</button>':'')}<h1>Edit order</h1><p class="sub">${esc(w.short)} · not printed yet</p>
+<div class="card group"><div class="label" style="margin-top:0">Colour</div><div class="chips">${chip('ecolour','bw','Black &amp; white',e.colour=='bw')}${chip('ecolour','colour','Colour',e.colour=='colour')}</div>
+<div class="label">Sides</div><div class="chips">${chip('esides',1,'One side',e.sides==1)}${chip('esides',2,'Both sides',e.sides==2)}</div>
+<div class="label">Pages per sheet</div><div class="chips">${[1,2,4].map(n=>chip('epps',n,n,e.pps==n)).join('')}</div></div>
+<p class="price">${sheets(e)} sheets · ${iqd(total(e))}</p>${changed&&sheets(e)!=sheets(w)?`<p class="why">Was ${sheets(w)} sheets · ${iqd(total(w))}. This needs ${more?'more':'fewer'} sheets, so it costs ${more?'more':'less'}.</p>`:changed?`<p class="why">Was ${iqd(total(w))}.</p>`:`<p class="sub" style="font-size:13px">Pay at the counter.</p>`}
+<div class="spacer"></div><button class="btn primary" data-act="save" ${changed?'':'disabled'}>Save changes</button><p class="safe">Your order stays in My orders. Nothing is cancelled here.</p>`},
+updated:()=>{const o=S.waiting;return `<div class="banner ok" role="status"><span class="dot">${ic('check',18,3)}</span><div><b>Updated: ${esc(o.short)}</b><span>${desc(o)} · still ready at 11:50</span></div></div>
+<h1 style="margin-top:10px">Order updated</h1><p class="sub">Nothing has been printed yet, so the change is free.</p>
+<div class="card group">${detail('sheets','New total',`${sheets(o)} sheets · ${iqd(total(o))}`)}${detail('clock','Pick up at','Today, 11:50')}${detail('pin','Where','Library print shop, ground floor')}</div>
+<div class="spacer"></div><button class="btn primary" data-go="home">Done</button><button class="btn" data-go="orders">See my orders</button>`}
+};
+const TAB={home:'home','choose-file':'files','print-options':'files',check:'files',sent:'files',orders:'orders',empty:'orders','edit-order':'orders',updated:'orders'};
+const TITLES={welcome:'Welcome',home:'Home','choose-file':'Choose a file','print-options':'Print options',check:'Check and send',sending:'Sending',sent:'Sent',orders:'My orders',empty:'No orders yet','edit-order':'Edit order',updated:'Order updated'};
+const scr=document.getElementById('screen'),nav=document.getElementById('nav'),live=document.getElementById('live'),ov=document.getElementById('overlay');
+let timer,cur='welcome';
+const valid=r=>V[r]&&!((r=='print-options'||r=='check'||r=='sending')&&!S.draft)&&!((r=='sent'||r=='updated'||r=='edit-order')&&!S.waiting);
+function show(r,push=true){
+  clearTimeout(timer);ov.innerHTML='';
+  if(r=='upload-error'){S.uploadErr=true;r='choose-file'}
+  if(r=='task2'){seedWaiting();r='orders'}
+  if(r=='empty'){reset();S.picked=[];r='orders'}
+  if(r=='edit-order'&&S.waiting)S.edit={...S.waiting};
+  if(!valid(r))r=S.draft||S.waiting?'home':(V[r]?'home':'welcome');
+  cur=r;scr.innerHTML=V[r]();scr.style.animation='none';scr.offsetHeight;scr.style.animation='';scr.scrollTop=0;
+  const t=TAB[r];nav.style.display=t?'flex':'none';
+  nav.innerHTML=[['home','home','Home','home'],['files','file','Files','choose-file'],['orders','orders','Orders','orders']].map(([k,i,l,g])=>`<button data-go="${g}" ${t==k?'aria-current="page"':''}><span class="ic">${ic(i)}</span>${l}</button>`).join('');
+  document.title='PrintRun · '+TITLES[r];
+  if(push&&location.hash.slice(1)!==r)history.pushState(null,'','#'+r);
+  if(r=='sending')timer=setTimeout(()=>{finishSend();show('sent')},2600);
+  const h=scr.querySelector('[role=alert],[role=status]');live.textContent=h?h.textContent:'';
+}
+function seedWaiting(){if(!S.waiting){const f=FILES[0];S.waiting={...f,colour:'bw',sides:2,pps:2,code:4821}}}
+function finishSend(){S.waiting={...S.draft,code:4821};S.files=[S.files.find(f=>f.id==S.draft.id),...S.files.filter(f=>f.id!=S.draft.id)];S.uploadErr=false}
+function uploadSheet(){ov.innerHTML=`<div class="sheet" data-act="close"><div class="panel" role="dialog" aria-label="Files on your phone"><div class="grab"></div><b style="font-size:18px">Files on your phone</b><p class="sub" style="font-size:13px;margin-bottom:10px">Pick a PDF or Word file up to 50 MB.</p>
+<button class="row" data-phone="big"><span class="tile">${ic('file')}</span><span class="grow"><b>Lab recording.pdf</b><small>62 MB · Downloads</small></span></button>
+<button class="row" data-phone="ok"><span class="tile">${ic('file')}</span><span class="grow"><b>Week 9 summary.pdf</b><small>14 pages · 2 MB · Downloads</small></span></button>
+<button class="btn" data-act="close">Cancel</button></div></div>`}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-go],[data-file],[data-chip],[data-act],[data-phone]');if(!b)return;
+  if(b.dataset.go){if(b.closest('.demo')){if(b.dataset.go=='welcome'||b.dataset.go=='home')reset();if(b.dataset.go=='upload-error')reset()}show(b.dataset.go);return}
+  if(b.dataset.file){const f=S.files.find(x=>x.id==b.dataset.file);S.draft={...f,colour:'bw',sides:2,pps:2};S.uploadErr=false;show('print-options');return}
+  if(b.dataset.chip){const g=b.dataset.chip,v=isNaN(b.dataset.val)?b.dataset.val:+b.dataset.val;
+    if(g[0]=='e'){S.edit[g.slice(1)]=v;const y=scr.scrollTop;scr.innerHTML=V['edit-order']();scr.scrollTop=y;return}
+    S.draft[g]=v;scr.querySelectorAll(`[data-chip="${g}"]`).forEach(c=>c.setAttribute('aria-pressed',c==b));
+    const p=document.getElementById('price');p.textContent=`${sheets(S.draft)} sheets · ${iqd(total(S.draft))}`;document.getElementById('sum').innerHTML=pickedText(S.draft);live.textContent=p.textContent;return}
+  if(b.dataset.phone){if(b.dataset.phone=='big'){S.uploadErr=true;show('choose-file',false)}else{const nf={id:'w9',name:'Week 9 summary.pdf',short:'Week 9 summary',pages:14,meta:'14 pages · added just now',today:true};S.files=[nf,...S.files.filter(f=>f.id!='w9').map(f=>({...f,today:false}))];S.uploadErr=false;show('choose-file',false)}return}
+  const a=b.dataset.act;
+  if(a=='close'&&e.target!==b)return;
+  if(a=='close')ov.innerHTML='';
+  if(a=='upload')uploadSheet();
+  if(a=='cancel-send')show('check');
+  if(a=='save'){S.waiting={...S.waiting,colour:S.edit.colour,sides:S.edit.sides,pps:S.edit.pps};show('updated')}
+  if(a=='discard'){S.edit={...S.waiting};const y=scr.scrollTop;scr.innerHTML=V['edit-order']();scr.scrollTop=y;live.textContent='Changes undone'}
+});
+window.addEventListener('popstate',()=>show(location.hash.slice(1)||'welcome',false));
+show(location.hash.slice(1)||'welcome',false);
+}
+</script>
+</body>
+</html>
