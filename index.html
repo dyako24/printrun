@@ -177,7 +177,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const top=(to,extra='')=>`<div class="top"><button class="back" data-go="${to}" aria-label="Back">${ic('back')}</button>${extra}</div>`;
 const chip=(grp,val,txt,on)=>`<button class="chip" data-chip="${grp}" data-val="${val}" aria-pressed="${on}"><span class="ck">${ic('check',16,2.5)}</span>${txt}</button>`;
 const detail=(i,l,v)=>`<div class="detail"><span class="tile">${ic(i,20)}</span><div><small>${l}</small>${v}</div></div>`;
-const orderRow=(o,go)=>`<button class="row" data-go="${go}"><span class="tile">${ic('printer')}</span><span class="grow"><b>${esc(o.short)}</b><small>Ready 11:50 · ${desc(o)}</small></span><span class="tag">WAITING</span>${ic('next',20)}</button>`;
+const orderRow=(o,go)=>`<button class="row" data-go="${go}"><span class="tile">${ic('printer')}</span><span class="grow"><b>${esc(o.short)}</b><small>Ready 10:50 · ${desc(o)}</small></span><span class="tag">WAITING</span>${ic('next',20)}</button>`;
 const pickedRow=p=>`<div class="row" style="cursor:default"><span class="tile grey">${ic('printer')}</span><span class="grow"><b>${esc(p.title)}</b><small>${esc(p.meta)}</small></span><span class="tag grey">PICKED UP</span></div>`;
 const fileRow=f=>`<button class="row" data-file="${f.id}"><span class="tile">${ic('file')}</span><span class="grow"><b>${esc(f.name)}</b><small>${esc(f.meta)}</small></span>${f.today?'<span class="tag">TODAY</span>':''}${ic('next',20)}</button>`;
 
@@ -185,7 +185,7 @@ const V={
 welcome:()=>`<div class="welcome" style="display:flex;flex-direction:column;flex:1"><div class="art">${ic('printer',56,1.6)}<i></i></div>${logo(24)}<p class="big">Send it now.<br>Grab it before class.</p><p class="sub">Print from your phone and pick it up at the Library print shop.</p><div class="spacer"></div><button class="btn primary" data-go="home">Get started</button></div>`,
 home:()=>`<div class="hello">${logo(16)}<span class="avatar" aria-label="Rawa">R</span></div>
 <h1 style="margin-top:8px">Hi, Rawa</h1><p class="sub">What do you need printed today?</p>
-<div class="card hero"><div class="top2"><span class="tile">${ic('printer')}</span><div><b style="font-size:18px">Lecture at 12:00?</b><small style="display:block;color:var(--muted)">Send your file now and it's ready by 11:50.</small></div></div><button class="btn primary" data-go="choose-file">Print a file</button></div>
+<div class="card hero"><div class="top2"><span class="tile">${ic('printer')}</span><div><b style="font-size:18px">Lecture at 11:00?</b><small style="display:block;color:var(--muted)">Send your file now and it's ready by 10:50.</small></div></div><button class="btn primary" data-go="choose-file">Print a file</button></div>
 <div style="display:flex;justify-content:space-between;align-items:center"><div class="label">Your last order</div><button class="link" data-go="orders">My orders</button></div>
 ${S.waiting?orderRow(S.waiting,'orders'):S.picked.length?pickedRow(S.picked[0]):`<p class="sub" style="font-size:13px">No orders yet. Your first one will show here.</p>`}
 <div class="row" style="cursor:default"><span class="tile grey">${ic('pin')}</span><span class="grow"><small>Library print shop</small><b>Ground floor · open today 8:00–16:00</b></span></div>`,
@@ -202,15 +202,15 @@ ${S.uploadErr?`<div class="banner err" role="alert"><span class="dot">${ic('aler
 <div class="spacer"></div><button class="btn primary" data-go="check">Review order</button>`},
 check:()=>{const d=S.draft;return `${top('print-options')}<h1>Check and send</h1><p class="sub">Look it over, then send it to the shop.</p>
 <div class="card group"><div class="detail"><span class="tile">${ic('file',20)}</span><div><b>${esc(d.name)}</b><small>${desc(d)} · ${sheets(d)} sheets</small></div></div>
-${detail('clock','Pick up at','Today, 11:50 · before your 12:00 lecture')}${detail('pin','Where','Library print shop, ground floor')}${detail('wallet','Total',iqd(total(d))+' · pay at the counter')}</div>
+${detail('clock','Pick up at','Today, 10:50 · before your 11:00 lecture')}${detail('pin','Where','Library print shop, ground floor')}${detail('wallet','Total',iqd(total(d))+' · pay at the counter')}</div>
 <div class="spacer"></div><button class="btn primary" data-go="sending">Send to print</button><button class="btn" data-go="print-options">Change options</button>`},
 sending:()=>`<div class="printer">${ic('printer',44,1.8)}<span class="paper"></span></div><div class="bar"><i></i></div>
 <p style="text-align:center;font-weight:700;font-size:17px;margin:0 0 6px">Sending to the print shop…</p><p class="sub" style="text-align:center">This takes a few seconds. Please keep the app open.</p>
 <div class="spacer"></div><button class="btn" data-act="cancel-send">Cancel</button>`,
-sent:()=>{const o=S.waiting;return `<div class="banner ok" role="status"><span class="dot">${ic('check',18,3)}</span><div><b>Sent: ${esc(o.short)}</b><span>Ready at 11:50 at the Library print shop</span></div></div>
+sent:()=>{const o=S.waiting;return `<div class="banner ok" role="status"><span class="dot">${ic('check',18,3)}</span><div><b>Sent: ${esc(o.short)}</b><span>Ready at 10:50 at the Library print shop</span></div></div>
 <h1 style="margin-top:10px">You're all set</h1><p class="sub">Show this code at the counter.</p>
 <div class="code"><p class="label">Pick-up code</p><strong>${o.code}</strong><small>Valid today until 16:00</small></div>
-<div class="card group">${detail('clock','Pick up at','Today, 11:50')}${detail('wallet','Pay at the counter',iqd(total(o)))}</div>
+<div class="card group">${detail('clock','Pick up at','Today, 10:50')}${detail('wallet','Pay at the counter',iqd(total(o)))}</div>
 <div class="spacer"></div><button class="btn primary" data-go="home">Done</button><button class="btn" data-go="orders">See my orders</button>`},
 orders:()=>{if(!S.waiting&&!S.picked.length)return V.empty();return `${top('home')}<h1>My orders</h1><p class="sub">Orders wait here until you pick them up.</p>
 ${S.waiting?`<div class="label">Waiting to print</div>${orderRow(S.waiting,'edit-order')}`:''}
@@ -223,9 +223,9 @@ empty:()=>`${top('home')}<h1>My orders</h1><div class="empty"><span class="tile"
 <div class="label">Pages per sheet</div><div class="chips">${[1,2,4].map(n=>chip('epps',n,n,e.pps==n)).join('')}</div></div>
 <p class="price">${sheets(e)} sheets · ${iqd(total(e))}</p>${changed&&sheets(e)!=sheets(w)?`<p class="why">Was ${sheets(w)} sheets · ${iqd(total(w))}. This needs ${more?'more':'fewer'} sheets, so it costs ${more?'more':'less'}.</p>`:changed?`<p class="why">Was ${iqd(total(w))}.</p>`:`<p class="sub" style="font-size:13px">Pay at the counter.</p>`}
 <div class="spacer"></div><button class="btn primary" data-act="save" ${changed?'':'disabled'}>Save changes</button><p class="safe">Your order stays in My orders. Nothing is cancelled here.</p>`},
-updated:()=>{const o=S.waiting;return `<div class="banner ok" role="status"><span class="dot">${ic('check',18,3)}</span><div><b>Updated: ${esc(o.short)}</b><span>${desc(o)} · still ready at 11:50</span></div></div>
+updated:()=>{const o=S.waiting;return `<div class="banner ok" role="status"><span class="dot">${ic('check',18,3)}</span><div><b>Updated: ${esc(o.short)}</b><span>${desc(o)} · still ready at 10:50</span></div></div>
 <h1 style="margin-top:10px">Order updated</h1><p class="sub">Nothing has been printed yet, so the change is free.</p>
-<div class="card group">${detail('sheets','New total',`${sheets(o)} sheets · ${iqd(total(o))}`)}${detail('clock','Pick up at','Today, 11:50')}${detail('pin','Where','Library print shop, ground floor')}</div>
+<div class="card group">${detail('sheets','New total',`${sheets(o)} sheets · ${iqd(total(o))}`)}${detail('clock','Pick up at','Today, 10:50')}${detail('pin','Where','Library print shop, ground floor')}</div>
 <div class="spacer"></div><button class="btn primary" data-go="home">Done</button><button class="btn" data-go="orders">See my orders</button>`}
 };
 const TAB={home:'home','choose-file':'files','print-options':'files',check:'files',sent:'files',orders:'orders',empty:'orders','edit-order':'orders',updated:'orders'};
